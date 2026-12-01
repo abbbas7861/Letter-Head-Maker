@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Bookmark,
   Check,
@@ -12,11 +12,11 @@ import {
 } from 'lucide-react';
 import { EditorSidebar } from './components/EditorSidebar';
 import { LetterheadSheet } from './components/LetterheadSheet';
-import { AiLogoData, LetterheadData, PAPER_DIMENSIONS } from './types/letterhead';
+import { LetterheadData, PAPER_DIMENSIONS } from './types/letterhead';
 import { exportAsPng, exportAsSvg } from './utils/exportLetterhead';
 
-const STORAGE_CURRENT_KEY = 'foliopress_current_letterhead_v2';
-const STORAGE_SAVED_KEY = 'foliopress_saved_letterheads_v2';
+const STORAGE_CURRENT_KEY = 'foliopress_current_letterhead_v3';
+const STORAGE_SAVED_KEY = 'foliopress_saved_letterheads_v3';
 
 const DEFAULT_SAMPLE: LetterheadData = {
   id: 'default-sample',
@@ -24,8 +24,14 @@ const DEFAULT_SAMPLE: LetterheadData = {
   proprietorName: 'Muhammad Tariq',
   contactNo: '+92 300 4128900',
   address: 'Shop #14, Main Liberty Market, Gulberg III, Lahore',
+  addressPlacement: 'header',
+  footerAddress: '',
+  showOptionalNote: false,
+  optionalNote: '',
+  optionalNotePlacement: 'under-title',
   logoMode: 'auto',
   logoFrame: 'rounded',
+  selectedBusinessId: 'auto',
   layout: 'classic',
   paperSize: 'a4',
   fontPreset: 'editorial',
@@ -41,7 +47,11 @@ const QUICK_EXAMPLES: { label: string; patch: Partial<LetterheadData> }[] = [
       proprietorName: 'Muhammad Tariq',
       contactNo: '+92 300 4128900',
       address: 'Shop #14, Main Liberty Market, Gulberg III, Lahore',
-      logoMode: 'auto',
+      addressPlacement: 'header',
+      footerAddress: '',
+      logoMode: 'business',
+      selectedBusinessId: 'hardware',
+      selectedIconName: 'Wrench',
       logoFrame: 'hexagon',
       layout: 'classic',
       inkId: 'navy',
@@ -49,14 +59,18 @@ const QUICK_EXAMPLES: { label: string; patch: Partial<LetterheadData> }[] = [
     },
   },
   {
-    label: 'Poultry & Hatchery',
+    label: 'Medical Clinic',
     patch: {
-      shopName: 'Green Valley Poultry & Hatchery',
-      proprietorName: 'Chaudhry Aslam',
+      shopName: 'Crescent Medical & Dental Clinic',
+      proprietorName: 'Dr. Sarah Ahmed',
       contactNo: '+92 321 8451920',
-      address: 'Plot 7, Chak Shahzad Agri Zone, Islamabad',
-      logoMode: 'auto',
-      logoFrame: 'circle',
+      address: 'Suite 3, Ground Floor, Clifton Block 4, Karachi',
+      addressPlacement: 'header',
+      footerAddress: '',
+      logoMode: 'business',
+      selectedBusinessId: 'medical',
+      selectedIconName: 'Stethoscope',
+      logoFrame: 'rounded',
       layout: 'modern',
       inkId: 'forest',
       fontPreset: 'modern',
@@ -69,7 +83,11 @@ const QUICK_EXAMPLES: { label: string; patch: Partial<LetterheadData> }[] = [
       proprietorName: 'Haji Abdul Rehman',
       contactNo: '+92 333 5510294',
       address: 'Plot 22, Sarafa Bazaar, Rawalpindi',
-      logoMode: 'auto',
+      addressPlacement: 'both',
+      footerAddress: '',
+      logoMode: 'business',
+      selectedBusinessId: 'jewellery',
+      selectedIconName: 'Gem',
       logoFrame: 'shield',
       layout: 'centered',
       inkId: 'bronze',
@@ -83,8 +101,12 @@ const QUICK_EXAMPLES: { label: string; patch: Partial<LetterheadData> }[] = [
       proprietorName: 'Bilal Mahmood',
       contactNo: '+92 345 9012388',
       address: 'Shop #8, Hall Road Tech Plaza, Lahore',
-      logoMode: 'auto',
-      logoFrame: 'rounded',
+      addressPlacement: 'footer',
+      footerAddress: '',
+      logoMode: 'business',
+      selectedBusinessId: 'solar',
+      selectedIconName: 'Sun',
+      logoFrame: 'circle',
       layout: 'framed',
       inkId: 'slate',
       fontPreset: 'modern',
@@ -122,14 +144,9 @@ export default function App() {
   const [zoomMode, setZoomMode] = useState<'fit' | number>('fit');
   const [fitScale, setFitScale] = useState(0.72);
   const [isExportingPng, setIsExportingPng] = useState(false);
-  const [isFetchingLogo, setIsFetchingLogo] = useState(false);
-  const [logoError, setLogoError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const deskRef = useRef<HTMLDivElement>(null);
-  const variationRef = useRef(0);
-  const abortRef = useRef<AbortController | null>(null);
-  const initialShopRef = useRef(data.shopName.trim());
 
   // Persist active draft locally
   useEffect(() => {
@@ -173,105 +190,6 @@ export default function App() {
     };
   }, [data.paperSize]);
 
-  const fetchCustomLogoForName = useCallback(
-    async (targetName: string, variation: number, isManual: boolean) => {
-      const cleaned = targetName.trim();
-      if (cleaned.length < 2) return;
-
-      if (abortRef.current) {
-        abortRef.current.abort();
-      }
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      setIsFetchingLogo(true);
-      if (isManual) setLogoError(null);
-
-      try {
-        const res = await fetch('/api/logo', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ shopName: cleaned, variation }),
-          signal: controller.signal,
-        });
-
-        const payload = (await res.json()) as Partial<AiLogoData> & {
-          error?: string;
-        };
-
-        if (!res.ok) {
-          throw new Error(payload.error || 'Failed to fetch custom logo.');
-        }
-
-        if (!Array.isArray(payload.shapes) || payload.shapes.length === 0) {
-          throw new Error('No emblem shapes returned for this company.');
-        }
-
-        const aiLogo: AiLogoData = {
-          forShopName: payload.forShopName || cleaned,
-          businessWork: payload.businessWork || 'Custom Company Emblem',
-          shapes: payload.shapes,
-        };
-
-        setLogoError(null);
-        setData((prev) => {
-          if (prev.shopName.trim() !== cleaned) return prev;
-          return {
-            ...prev,
-            logoMode: 'ai',
-            aiLogo,
-          };
-        });
-      } catch (err: unknown) {
-        if (err instanceof DOMException && err.name === 'AbortError') {
-          return;
-        }
-        const msg =
-          err instanceof Error ? err.message : 'Unable to fetch custom logo.';
-        setLogoError(msg);
-      } finally {
-        if (abortRef.current === controller) {
-          setIsFetchingLogo(false);
-        }
-      }
-    },
-    []
-  );
-
-  // Automatically fetch a custom company-tailored logo when the user types a new shop name
-  useEffect(() => {
-    const trimmed = data.shopName.trim();
-    if (!trimmed || trimmed.length < 4) {
-      setLogoError(null);
-      return;
-    }
-
-    if (data.logoMode !== 'auto' && data.logoMode !== 'ai') {
-      return;
-    }
-
-    // Skip on very first initial load of the default sample
-    if (trimmed === initialShopRef.current && !data.aiLogo) {
-      return;
-    }
-
-    // Already fetched for this exact shop name
-    if (
-      data.aiLogo &&
-      data.aiLogo.forShopName.trim().toLowerCase() === trimmed.toLowerCase()
-    ) {
-      return;
-    }
-
-    initialShopRef.current = '';
-    const timer = window.setTimeout(() => {
-      variationRef.current = 0;
-      fetchCustomLogoForName(trimmed, 0, false);
-    }, 950);
-
-    return () => window.clearTimeout(timer);
-  }, [data.shopName, data.logoMode, data.aiLogo, fetchCustomLogoForName]);
-
   const showToast = (message: string) => {
     setNotice(message);
     window.setTimeout(() => {
@@ -280,16 +198,10 @@ export default function App() {
   };
 
   const handlePatch = (patch: Partial<LetterheadData>) => {
-    if (patch.logoMode && patch.logoMode !== 'ai') {
-      setLogoError(null);
-    }
     setData((prev) => ({ ...prev, ...patch }));
   };
 
   const handleClearFields = () => {
-    if (abortRef.current) abortRef.current.abort();
-    setIsFetchingLogo(false);
-    setLogoError(null);
     setData((prev) => ({
       ...prev,
       id: `draft-${Date.now()}`,
@@ -297,24 +209,18 @@ export default function App() {
       proprietorName: '',
       contactNo: '',
       address: '',
+      footerAddress: '',
+      showOptionalNote: false,
+      optionalNote: '',
       logoMode: 'auto',
-      aiLogo: undefined,
+      selectedBusinessId: 'auto',
       selectedIconName: undefined,
       customLogoUrl: undefined,
     }));
   };
 
   const handleResetSample = () => {
-    if (abortRef.current) abortRef.current.abort();
-    setIsFetchingLogo(false);
-    setLogoError(null);
-    initialShopRef.current = DEFAULT_SAMPLE.shopName;
     setData({ ...DEFAULT_SAMPLE, id: `sample-${Date.now()}` });
-  };
-
-  const handleManualFetchCustomLogo = () => {
-    variationRef.current += 1;
-    fetchCustomLogoForName(data.shopName, variationRef.current, true);
   };
 
   const handleSaveCurrent = () => {
@@ -335,8 +241,6 @@ export default function App() {
   };
 
   const handleLoadSaved = (item: LetterheadData) => {
-    initialShopRef.current = item.shopName.trim();
-    setLogoError(null);
     setData({ ...DEFAULT_SAMPLE, ...item });
     setShowSavedDrawer(false);
     showToast(`Loaded "${item.shopName || 'Letterhead'}"`);
@@ -437,9 +341,6 @@ export default function App() {
           onChange={handlePatch}
           onResetSample={handleResetSample}
           onClearFields={handleClearFields}
-          onFetchCustomLogo={handleManualFetchCustomLogo}
-          isFetchingLogo={isFetchingLogo}
-          logoError={logoError}
         />
 
         <main
@@ -461,14 +362,7 @@ export default function App() {
                   )}
                   <button
                     type="button"
-                    onClick={() => {
-                      initialShopRef.current = '';
-                      handlePatch({
-                        ...ex.patch,
-                        aiLogo: undefined,
-                        selectedIconName: undefined,
-                      });
-                    }}
+                    onClick={() => handlePatch(ex.patch)}
                     className="text-xs font-medium text-stone-700 hover:text-stone-900 hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {ex.label}

@@ -41,6 +41,64 @@ function wrapLines(
   return lines;
 }
 
+function drawHeadingLine(
+  ctx: CanvasRenderingContext2D,
+  line: string,
+  x: number,
+  y: number,
+  align: 'left' | 'center',
+  titleSize: number,
+  headingWeight: number,
+  headingFamily: string
+) {
+  const mainFont = `${headingWeight} ${titleSize}px ${headingFamily}`;
+  const ampSize = Math.round(titleSize * 0.92);
+  const ampFont = `600 ${ampSize}px "DM Sans", system-ui, -apple-system, sans-serif`;
+
+  if (!line.includes('&')) {
+    ctx.font = mainFont;
+    ctx.textAlign = align;
+    ctx.fillText(line, x, y);
+    return;
+  }
+
+  const parts = line.split(/(&)/g).filter(Boolean);
+  let totalW = 0;
+  const widths = parts.map((p) => {
+    ctx.font = p === '&' ? ampFont : mainFont;
+    const w = ctx.measureText(p).width;
+    totalW += w;
+    return w;
+  });
+
+  let cursorX = align === 'center' ? x - totalW / 2 : x;
+  ctx.textAlign = 'left';
+
+  parts.forEach((p, idx) => {
+    if (p === '&') {
+      ctx.font = ampFont;
+      ctx.fillText(p, cursorX, y + titleSize * 0.04);
+    } else {
+      ctx.font = mainFont;
+      ctx.fillText(p, cursorX, y);
+    }
+    cursorX += widths[idx];
+  });
+}
+
+function buildHeadingSvgTspans(text: string): string {
+  if (!text.includes('&')) return escapeXml(text);
+  return text
+    .split(/(&)/g)
+    .filter(Boolean)
+    .map((part) =>
+      part === '&'
+        ? `<tspan font-family="&quot;DM Sans&quot;, system-ui, sans-serif" font-weight="600" font-size="0.92em">&amp;</tspan>`
+        : escapeXml(part)
+    )
+    .join('');
+}
+
 function getSafeFileName(shopName: string, ext: string): string {
   const slug = (shopName || 'letterhead')
     .toLowerCase()
@@ -69,13 +127,46 @@ function buildRenderedLogoSvg(
       shopName: data.shopName.trim(),
       logoMode: data.logoMode === 'custom' ? 'auto' : data.logoMode,
       logoFrame: data.logoFrame,
+      selectedBusinessId: data.selectedBusinessId,
       selectedIconName: data.selectedIconName,
-      aiLogo: data.aiLogo,
       primaryColor,
       tintColor,
       size,
     })
   );
+}
+
+function resolvePlacementFields(data: LetterheadData) {
+  const mainAddress = data.address.trim();
+  const customFooterAddress = (data.footerAddress || '').trim();
+
+  const headerAddress =
+    data.addressPlacement === 'header' || data.addressPlacement === 'both'
+      ? mainAddress
+      : '';
+
+  const lowerAddress =
+    data.addressPlacement === 'footer' || data.addressPlacement === 'both'
+      ? customFooterAddress || mainAddress
+      : '';
+
+  const activeNote = data.showOptionalNote ? data.optionalNote.trim() : '';
+
+  return {
+    shopName: data.shopName.trim(),
+    proprietorName: data.proprietorName.trim(),
+    contactNo: data.contactNo.trim(),
+    headerAddress,
+    lowerAddress,
+    underTitleNote:
+      activeNote && data.optionalNotePlacement === 'under-title' ? activeNote : '',
+    headerRightNote:
+      activeNote && data.optionalNotePlacement === 'header-right' ? activeNote : '',
+    belowHeaderNote:
+      activeNote && data.optionalNotePlacement === 'below-header' ? activeNote : '',
+    footerNote:
+      activeNote && data.optionalNotePlacement === 'footer' ? activeNote : '',
+  };
 }
 
 export async function exportAsPng(data: LetterheadData): Promise<void> {
@@ -103,10 +194,17 @@ export async function exportAsPng(data: LetterheadData): Promise<void> {
   const W = paper.pxWidth;
   const H = paper.pxHeight;
 
-  const shopName = data.shopName.trim();
-  const proprietorName = data.proprietorName.trim();
-  const contactNo = data.contactNo.trim();
-  const address = data.address.trim();
+  const {
+    shopName,
+    proprietorName,
+    contactNo,
+    headerAddress,
+    lowerAddress,
+    underTitleNote,
+    headerRightNote,
+    belowHeaderNote,
+    footerNote,
+  } = resolvePlacementFields(data);
 
   let logoImg: HTMLImageElement | null = null;
   try {
@@ -148,11 +246,19 @@ export async function exportAsPng(data: LetterheadData): Promise<void> {
     if (shopName) {
       ctx.font = `${font.headingWeight} 28px ${font.headingFamily}`;
       ctx.fillStyle = ink.primary;
-      ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       const titleLines = wrapLines(ctx, shopName, W - padX * 2);
       for (const line of titleLines) {
-        ctx.fillText(line, centerX, cursorY);
+        drawHeadingLine(
+          ctx,
+          line,
+          centerX,
+          cursorY,
+          'center',
+          28,
+          font.headingWeight,
+          font.headingFamily
+        );
         cursorY += 34;
       }
     }
@@ -164,12 +270,26 @@ export async function exportAsPng(data: LetterheadData): Promise<void> {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.fillText(`Prop. ${proprietorName}`, centerX, cursorY);
-      cursorY += 20;
+      cursorY += 18;
+    }
+
+    if (underTitleNote) {
+      cursorY += 2;
+      ctx.font = `italic 400 12px ${font.bodyFamily}`;
+      ctx.fillStyle = ink.muted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const nLines = wrapLines(ctx, underTitleNote, 520);
+      for (const line of nLines) {
+        ctx.fillText(line, centerX, cursorY);
+        cursorY += 16;
+      }
     }
 
     const contactLineParts: string[] = [];
     if (contactNo) contactLineParts.push(`Tel: ${contactNo}`);
-    if (address) contactLineParts.push(address);
+    if (headerAddress) contactLineParts.push(headerAddress);
+    if (headerRightNote) contactLineParts.push(headerRightNote);
     const combinedContact = contactLineParts.join('  |  ');
 
     if (combinedContact) {
@@ -178,7 +298,7 @@ export async function exportAsPng(data: LetterheadData): Promise<void> {
       ctx.fillStyle = '#44403C';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      const cLines = wrapLines(ctx, combinedContact, 540);
+      const cLines = wrapLines(ctx, combinedContact, 560);
       for (const line of cLines) {
         ctx.fillText(line, centerX, cursorY);
         cursorY += 17;
@@ -190,6 +310,14 @@ export async function exportAsPng(data: LetterheadData): Promise<void> {
     ctx.fillRect(padX, cursorY, W - padX * 2, 1.5);
     ctx.fillStyle = ink.rule;
     ctx.fillRect(padX, cursorY + 4.5, W - padX * 2, 0.5);
+
+    if (belowHeaderNote) {
+      ctx.font = `500 11.5px ${font.bodyFamily}`;
+      ctx.fillStyle = ink.muted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(belowHeaderNote, centerX, cursorY + 13);
+    }
   } else {
     const logoSize = data.layout === 'classic' ? 58 : data.layout === 'framed' ? 54 : 52;
     const rightColMaxW = 250;
@@ -207,10 +335,22 @@ export async function exportAsPng(data: LetterheadData): Promise<void> {
     if (proprietorName) {
       leftTextH += 18;
     }
+    let underNoteLines: string[] = [];
+    if (underTitleNote) {
+      ctx.font = `italic 400 11.5px ${font.bodyFamily}`;
+      underNoteLines = wrapLines(ctx, underTitleNote, Math.max(200, leftTextMaxW));
+      leftTextH += underNoteLines.length * 16;
+    }
 
     ctx.font = `400 12px ${font.bodyFamily}`;
-    const addrLines = address ? wrapLines(ctx, address, rightColMaxW) : [];
-    const rightH = (contactNo ? 18 : 0) + addrLines.length * 18;
+    const addrLines = headerAddress ? wrapLines(ctx, headerAddress, rightColMaxW) : [];
+    const rightNoteLines = headerRightNote
+      ? wrapLines(ctx, headerRightNote, rightColMaxW)
+      : [];
+    const rightH =
+      (contactNo ? 18 : 0) +
+      addrLines.length * 17 +
+      rightNoteLines.length * 16;
 
     const headerBlockH = Math.max(logoSize, leftTextH, rightH);
     const centerY = padTop + headerBlockH / 2;
@@ -224,12 +364,19 @@ export async function exportAsPng(data: LetterheadData): Promise<void> {
 
     if (titleLines.length > 0) {
       const titleSize = data.layout === 'classic' ? 27 : 25;
-      ctx.font = `${font.headingWeight} ${titleSize}px ${font.headingFamily}`;
       ctx.fillStyle = ink.primary;
-      ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       for (const line of titleLines) {
-        ctx.fillText(line, textStartX, leftY);
+        drawHeadingLine(
+          ctx,
+          line,
+          textStartX,
+          leftY,
+          'left',
+          titleSize,
+          font.headingWeight,
+          font.headingFamily
+        );
         leftY += titleSize + 5;
       }
     }
@@ -243,6 +390,19 @@ export async function exportAsPng(data: LetterheadData): Promise<void> {
       const propLabel =
         data.layout === 'modern' ? `Proprietor: ${proprietorName}` : `Prop. ${proprietorName}`;
       ctx.fillText(propLabel, textStartX, leftY);
+      leftY += 17;
+    }
+
+    if (underNoteLines.length > 0) {
+      leftY += 2;
+      ctx.font = `italic 400 11.5px ${font.bodyFamily}`;
+      ctx.fillStyle = ink.muted;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      for (const line of underNoteLines) {
+        ctx.fillText(line, textStartX, leftY);
+        leftY += 16;
+      }
     }
 
     let rightY = data.layout === 'modern' ? padTop + 2 : centerY - rightH / 2;
@@ -269,6 +429,17 @@ export async function exportAsPng(data: LetterheadData): Promise<void> {
       }
     }
 
+    if (rightNoteLines.length > 0) {
+      ctx.font = `400 11.5px ${font.bodyFamily}`;
+      ctx.fillStyle = ink.muted;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      for (const line of rightNoteLines) {
+        ctx.fillText(line, rightX, rightY);
+        rightY += 16;
+      }
+    }
+
     const dividerY = padTop + headerBlockH + 20;
 
     if (data.layout === 'modern') {
@@ -292,12 +463,58 @@ export async function exportAsPng(data: LetterheadData): Promise<void> {
       ctx.fillStyle = ink.rule;
       ctx.fillRect(padX, dividerY + 4.5, W - padX * 2, 0.5);
     }
+
+    if (belowHeaderNote) {
+      ctx.font = `500 11.5px ${font.bodyFamily}`;
+      ctx.fillStyle = ink.muted;
+      ctx.textAlign = data.layout === 'framed' ? 'center' : 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(
+        belowHeaderNote,
+        data.layout === 'framed' ? W / 2 : padX,
+        dividerY + 13
+      );
+    }
   }
 
-  if (data.showBottomRule) {
-    const bottomPad = data.layout === 'framed' ? 40 : 32;
+  // Lower Footer (Lower Address, Optional Footer Comment, or Bottom Hairline)
+  if (lowerAddress || footerNote || data.showBottomRule) {
+    const bottomPad = data.layout === 'framed' ? 36 : 32;
+    ctx.font = `400 11.5px ${font.bodyFamily}`;
+    const footerAddrLines = lowerAddress
+      ? wrapLines(ctx, lowerAddress, W - padX * 2)
+      : [];
+    const footerNoteLines = footerNote
+      ? wrapLines(ctx, footerNote, W - padX * 2)
+      : [];
+    const textLinesCount = footerAddrLines.length + footerNoteLines.length;
+    const textBlockH = textLinesCount > 0 ? textLinesCount * 16 + 10 : 0;
+    const ruleY = H - bottomPad - textBlockH;
+
     ctx.fillStyle = ink.rule;
-    ctx.fillRect(padX, H - bottomPad, W - padX * 2, 1);
+    ctx.fillRect(padX, ruleY, W - padX * 2, 1);
+
+    let fy = ruleY + 10;
+    if (footerNoteLines.length > 0) {
+      ctx.font = `500 11.5px ${font.bodyFamily}`;
+      ctx.fillStyle = ink.muted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (const line of footerNoteLines) {
+        ctx.fillText(line, W / 2, fy);
+        fy += 16;
+      }
+    }
+    if (footerAddrLines.length > 0) {
+      ctx.font = `400 11.5px ${font.bodyFamily}`;
+      ctx.fillStyle = '#44403C';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (const line of footerAddrLines) {
+        ctx.fillText(line, W / 2, fy);
+        fy += 16;
+      }
+    }
   }
 
   ctx.restore();
@@ -338,10 +555,18 @@ export function exportAsSvg(data: LetterheadData): void {
 
   const W = paper.pxWidth;
   const H = paper.pxHeight;
-  const shopName = data.shopName.trim();
-  const proprietorName = data.proprietorName.trim();
-  const contactNo = data.contactNo.trim();
-  const address = data.address.trim();
+
+  const {
+    shopName,
+    proprietorName,
+    contactNo,
+    headerAddress,
+    lowerAddress,
+    underTitleNote,
+    headerRightNote,
+    belowHeaderNote,
+    footerNote,
+  } = resolvePlacementFields(data);
 
   let logoEmbed = '';
   const padX = data.layout === 'framed' ? 56 : 48;
@@ -380,14 +605,22 @@ export function exportAsSvg(data: LetterheadData): void {
     const cx = W / 2;
     let y = padTop + logoSize + 34;
     if (shopName) {
-      bodySvg += `<text x="${cx}" y="${y}" text-anchor="middle" fill="${ink.primary}" font-family="${escapeXml(font.headingFamily)}" font-weight="${font.headingWeight}" font-size="28">${escapeXml(shopName)}</text>`;
+      bodySvg += `<text x="${cx}" y="${y}" text-anchor="middle" fill="${ink.primary}" font-family="${escapeXml(font.headingFamily)}" font-weight="${font.headingWeight}" font-size="28">${buildHeadingSvgTspans(shopName)}</text>`;
       y += 22;
     }
     if (proprietorName) {
       bodySvg += `<text x="${cx}" y="${y}" text-anchor="middle" fill="${ink.muted}" font-family="${escapeXml(font.bodyFamily)}" font-weight="500" font-size="13">Prop. ${escapeXml(proprietorName)}</text>`;
-      y += 22;
+      y += 18;
     }
-    const contactJoined = [contactNo ? `Tel: ${contactNo}` : '', address]
+    if (underTitleNote) {
+      bodySvg += `<text x="${cx}" y="${y}" text-anchor="middle" fill="${ink.muted}" font-family="${escapeXml(font.bodyFamily)}" font-style="italic" font-size="12">${escapeXml(underTitleNote)}</text>`;
+      y += 18;
+    }
+    const contactJoined = [
+      contactNo ? `Tel: ${contactNo}` : '',
+      headerAddress,
+      headerRightNote,
+    ]
       .filter(Boolean)
       .join('  |  ');
     if (contactJoined) {
@@ -396,17 +629,24 @@ export function exportAsSvg(data: LetterheadData): void {
     }
     bodySvg += `<rect x="${padX}" y="${y}" width="${W - padX * 2}" height="1.5" fill="${ink.primary}"/>`;
     bodySvg += `<rect x="${padX}" y="${y + 4.5}" width="${W - padX * 2}" height="0.5" fill="${ink.rule}"/>`;
+    if (belowHeaderNote) {
+      bodySvg += `<text x="${cx}" y="${y + 22}" text-anchor="middle" fill="${ink.muted}" font-family="${escapeXml(font.bodyFamily)}" font-weight="500" font-size="11.5">${escapeXml(belowHeaderNote)}</text>`;
+    }
   } else {
     const leftTextX = padX + logoSize + 16;
-    const titleY = padTop + 26;
+    const titleY = padTop + 24;
     if (shopName) {
-      bodySvg += `<text x="${leftTextX}" y="${titleY}" fill="${ink.primary}" font-family="${escapeXml(font.headingFamily)}" font-weight="${font.headingWeight}" font-size="${data.layout === 'classic' ? 27 : 25}">${escapeXml(shopName)}</text>`;
+      bodySvg += `<text x="${leftTextX}" y="${titleY}" fill="${ink.primary}" font-family="${escapeXml(font.headingFamily)}" font-weight="${font.headingWeight}" font-size="${data.layout === 'classic' ? 27 : 25}">${buildHeadingSvgTspans(shopName)}</text>`;
     }
     if (proprietorName) {
       const propLabel =
         data.layout === 'modern' ? `Proprietor: ${proprietorName}` : `Prop. ${proprietorName}`;
-      bodySvg += `<text x="${leftTextX}" y="${titleY + 22}" fill="${ink.muted}" font-family="${escapeXml(font.bodyFamily)}" font-weight="500" font-size="12.5">${escapeXml(propLabel)}</text>`;
+      bodySvg += `<text x="${leftTextX}" y="${titleY + 20}" fill="${ink.muted}" font-family="${escapeXml(font.bodyFamily)}" font-weight="500" font-size="12.5">${escapeXml(propLabel)}</text>`;
     }
+    if (underTitleNote) {
+      bodySvg += `<text x="${leftTextX}" y="${titleY + (proprietorName ? 37 : 20)}" fill="${ink.muted}" font-family="${escapeXml(font.bodyFamily)}" font-style="italic" font-size="11.5">${escapeXml(underTitleNote)}</text>`;
+    }
+
     const rightX = W - padX;
     let rightY = padTop + 18;
     if (contactNo) {
@@ -414,10 +654,15 @@ export function exportAsSvg(data: LetterheadData): void {
       bodySvg += `<text x="${rightX}" y="${rightY}" text-anchor="end" fill="${ink.primary}" font-family="${escapeXml(font.bodyFamily)}" font-weight="600" font-size="12">${escapeXml(phoneLabel)}</text>`;
       rightY += 18;
     }
-    if (address) {
-      bodySvg += `<text x="${rightX}" y="${rightY}" text-anchor="end" fill="#44403C" font-family="${escapeXml(font.bodyFamily)}" font-size="12">${escapeXml(address)}</text>`;
+    if (headerAddress) {
+      bodySvg += `<text x="${rightX}" y="${rightY}" text-anchor="end" fill="#44403C" font-family="${escapeXml(font.bodyFamily)}" font-size="12">${escapeXml(headerAddress)}</text>`;
+      rightY += 17;
     }
-    const divY = padTop + logoSize + 24;
+    if (headerRightNote) {
+      bodySvg += `<text x="${rightX}" y="${rightY}" text-anchor="end" fill="${ink.muted}" font-family="${escapeXml(font.bodyFamily)}" font-size="11.5">${escapeXml(headerRightNote)}</text>`;
+    }
+
+    const divY = padTop + Math.max(logoSize, underTitleNote ? 68 : 56) + 22;
     if (data.layout === 'modern') {
       bodySvg += `<rect x="${padX}" y="${divY}" width="${W - padX * 2}" height="1.5" fill="${ink.primary}" opacity="0.85"/>`;
     } else if (data.layout === 'framed') {
@@ -429,11 +674,28 @@ export function exportAsSvg(data: LetterheadData): void {
       bodySvg += `<rect x="${padX}" y="${divY}" width="${W - padX * 2}" height="1.5" fill="${ink.primary}"/>`;
       bodySvg += `<rect x="${padX}" y="${divY + 4.5}" width="${W - padX * 2}" height="0.5" fill="${ink.rule}"/>`;
     }
+
+    if (belowHeaderNote) {
+      const noteX = data.layout === 'framed' ? W / 2 : padX;
+      const anchor = data.layout === 'framed' ? 'middle' : 'start';
+      bodySvg += `<text x="${noteX}" y="${divY + 22}" text-anchor="${anchor}" fill="${ink.muted}" font-family="${escapeXml(font.bodyFamily)}" font-weight="500" font-size="11.5">${escapeXml(belowHeaderNote)}</text>`;
+    }
   }
 
-  if (data.showBottomRule) {
-    const bottomPad = data.layout === 'framed' ? 40 : 32;
-    bodySvg += `<rect x="${padX}" y="${H - bottomPad}" width="${W - padX * 2}" height="1" fill="${ink.rule}"/>`;
+  if (lowerAddress || footerNote || data.showBottomRule) {
+    const bottomPad = data.layout === 'framed' ? 36 : 32;
+    const linesCount = (footerNote ? 1 : 0) + (lowerAddress ? 1 : 0);
+    const ruleY = H - bottomPad - (linesCount > 0 ? linesCount * 16 + 10 : 0);
+    bodySvg += `<rect x="${padX}" y="${ruleY}" width="${W - padX * 2}" height="1" fill="${ink.rule}"/>`;
+
+    let fy = ruleY + 22;
+    if (footerNote) {
+      bodySvg += `<text x="${W / 2}" y="${fy}" text-anchor="middle" fill="${ink.muted}" font-family="${escapeXml(font.bodyFamily)}" font-weight="500" font-size="11.5">${escapeXml(footerNote)}</text>`;
+      fy += 16;
+    }
+    if (lowerAddress) {
+      bodySvg += `<text x="${W / 2}" y="${fy}" text-anchor="middle" fill="#44403C" font-family="${escapeXml(font.bodyFamily)}" font-size="11.5">${escapeXml(lowerAddress)}</text>`;
+    }
   }
 
   const svgDoc = `<?xml version="1.0" encoding="UTF-8"?>

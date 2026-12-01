@@ -1,14 +1,10 @@
 import React from 'react';
 import { icons } from 'lucide-react';
-import {
-  AiLogoData,
-  AiSvgShape,
-  LogoFrame,
-  LogoMode,
-} from '../types/letterhead';
+import { LogoFrame, LogoMode } from '../types/letterhead';
 import {
   detectBestLogo,
   extractInitials,
+  getBusinessById,
   LucideIconName,
 } from '../utils/logoMatcher';
 
@@ -16,8 +12,8 @@ interface LogoEmblemProps {
   shopName: string;
   logoMode: LogoMode;
   logoFrame?: LogoFrame;
+  selectedBusinessId?: string;
   selectedIconName?: string;
-  aiLogo?: AiLogoData;
   customLogoUrl?: string;
   primaryColor: string;
   tintColor: string;
@@ -81,89 +77,36 @@ function renderFrameBackground(
   }
 }
 
-function renderAiShape(
-  shape: AiSvgShape,
-  idx: number,
-  primaryColor: string
-) {
-  const fill = shape.filled ? primaryColor : 'none';
-  const stroke = primaryColor;
-  const sw = shape.strokeWidth ?? 2.2;
-
-  switch (shape.kind) {
-    case 'path':
-      return shape.d ? (
-        <path
-          key={idx}
-          d={shape.d}
-          fill={fill}
-          stroke={stroke}
-          strokeWidth={sw}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ) : null;
-    case 'circle':
-      return (
-        <circle
-          key={idx}
-          cx={shape.cx ?? 32}
-          cy={shape.cy ?? 32}
-          r={shape.r ?? 8}
-          fill={fill}
-          stroke={stroke}
-          strokeWidth={sw}
-        />
-      );
-    case 'rect':
-      return (
-        <rect
-          key={idx}
-          x={shape.x ?? 18}
-          y={shape.y ?? 18}
-          width={shape.width ?? 20}
-          height={shape.height ?? 20}
-          rx={shape.rx ?? 0}
-          fill={fill}
-          stroke={stroke}
-          strokeWidth={sw}
-        />
-      );
-    case 'polygon':
-      return shape.points ? (
-        <polygon
-          key={idx}
-          points={shape.points}
-          fill={fill}
-          stroke={stroke}
-          strokeWidth={sw}
-          strokeLinejoin="round"
-        />
-      ) : null;
-    case 'line':
-      return (
-        <line
-          key={idx}
-          x1={shape.x1 ?? 18}
-          y1={shape.y1 ?? 32}
-          x2={shape.x2 ?? 46}
-          y2={shape.y2 ?? 32}
-          stroke={stroke}
-          strokeWidth={sw}
-          strokeLinecap="round"
-        />
-      );
-    default:
-      return null;
+export function resolveLogoIconName(
+  shopName: string,
+  logoMode: LogoMode,
+  selectedBusinessId?: string,
+  selectedIconName?: string
+): LucideIconName {
+  if (
+    (logoMode === 'icon' || logoMode === 'business') &&
+    selectedIconName &&
+    Object.prototype.hasOwnProperty.call(icons, selectedIconName)
+  ) {
+    return selectedIconName as LucideIconName;
   }
+
+  if (logoMode === 'business' && selectedBusinessId) {
+    const biz = getBusinessById(selectedBusinessId);
+    if (biz && biz.icons.length > 0) {
+      return biz.icons[0];
+    }
+  }
+
+  return detectBestLogo(shopName).iconName;
 }
 
 export const LogoEmblem: React.FC<LogoEmblemProps> = ({
   shopName,
   logoMode,
   logoFrame = 'rounded',
+  selectedBusinessId,
   selectedIconName,
-  aiLogo,
   customLogoUrl,
   primaryColor,
   tintColor,
@@ -226,36 +169,12 @@ export const LogoEmblem: React.FC<LogoEmblemProps> = ({
     );
   }
 
-  if (logoMode === 'ai' && aiLogo && aiLogo.shapes.length > 0) {
-    const innerScale = logoFrame === 'minimal' ? 1.15 : 0.92;
-    const offset = 32 * (1 - innerScale);
-    return (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 64 64"
-        width={size}
-        height={size}
-        fill="none"
-        className={`shrink-0 ${className}`}
-        aria-label={`${shopName || 'Company'} custom logo`}
-      >
-        {renderFrameBackground(logoFrame, primaryColor, tintColor)}
-        <g transform={`translate(${offset}, ${offset}) scale(${innerScale})`}>
-          {aiLogo.shapes.map((shape, i) => renderAiShape(shape, i, primaryColor))}
-        </g>
-      </svg>
-    );
-  }
-
-  // Resolve Lucide icon for 'auto' or 'icon'
-  const autoMatch = detectBestLogo(shopName);
-  const resolvedName: LucideIconName =
-    logoMode === 'icon' &&
-    selectedIconName &&
-    Object.prototype.hasOwnProperty.call(icons, selectedIconName)
-      ? (selectedIconName as LucideIconName)
-      : autoMatch.iconName;
-
+  const resolvedName = resolveLogoIconName(
+    shopName,
+    logoMode,
+    selectedBusinessId,
+    selectedIconName
+  );
   const IconComp = icons[resolvedName] ?? icons.Store;
   const iconSize = logoFrame === 'minimal' ? 42 : 28;
   const iconOffset = (64 - iconSize) / 2;
@@ -272,11 +191,7 @@ export const LogoEmblem: React.FC<LogoEmblemProps> = ({
     >
       {renderFrameBackground(logoFrame, primaryColor, tintColor)}
       <g transform={`translate(${iconOffset}, ${iconOffset})`}>
-        <IconComp
-          size={iconSize}
-          color={primaryColor}
-          strokeWidth={1.9}
-        />
+        <IconComp size={iconSize} color={primaryColor} strokeWidth={1.9} />
       </g>
     </svg>
   );

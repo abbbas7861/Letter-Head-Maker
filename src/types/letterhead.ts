@@ -4,35 +4,17 @@ export type PaperSize = 'a4' | 'letter';
 
 export type FontPresetId = 'editorial' | 'modern' | 'heritage' | 'formal';
 
-export type LogoMode = 'auto' | 'icon' | 'ai' | 'monogram' | 'custom';
+export type LogoMode = 'auto' | 'business' | 'icon' | 'monogram' | 'custom';
 
 export type LogoFrame = 'rounded' | 'circle' | 'hexagon' | 'shield' | 'minimal';
 
-export interface AiSvgShape {
-  kind: 'path' | 'circle' | 'rect' | 'polygon' | 'line';
-  d?: string;
-  cx?: number;
-  cy?: number;
-  r?: number;
-  x?: number;
-  y?: number;
-  width?: number;
-  height?: number;
-  rx?: number;
-  points?: string;
-  x1?: number;
-  y1?: number;
-  x2?: number;
-  y2?: number;
-  filled?: boolean;
-  strokeWidth?: number;
-}
+export type AddressPlacement = 'header' | 'footer' | 'both' | 'none';
 
-export interface AiLogoData {
-  forShopName: string;
-  businessWork: string;
-  shapes: AiSvgShape[];
-}
+export type OptionalNotePlacement =
+  | 'under-title'
+  | 'header-right'
+  | 'below-header'
+  | 'footer';
 
 export interface InkPalette {
   id: string;
@@ -57,10 +39,15 @@ export interface LetterheadData {
   proprietorName: string;
   contactNo: string;
   address: string;
+  addressPlacement: AddressPlacement;
+  footerAddress: string;
+  showOptionalNote: boolean;
+  optionalNote: string;
+  optionalNotePlacement: OptionalNotePlacement;
   logoMode: LogoMode;
   logoFrame: LogoFrame;
+  selectedBusinessId: string;
   selectedIconName?: string;
-  aiLogo?: AiLogoData;
   customLogoUrl?: string;
   layout: LayoutStyle;
   paperSize: PaperSize;

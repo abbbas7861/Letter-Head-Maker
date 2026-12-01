@@ -4,300 +4,369 @@ export type LucideIconName = keyof typeof icons;
 
 export const ALL_ICON_NAMES = Object.keys(icons) as LucideIconName[];
 
-interface TradeRule {
-  label: string;
-  keywords: string[];
-  icons: string[];
-}
+export type BusinessSector =
+  | 'All'
+  | 'Medical & Care'
+  | 'Retail & Fashion'
+  | 'Food & Agriculture'
+  | 'Hardware & Building'
+  | 'Tech & Auto'
+  | 'Services & Trade';
 
-const TRADE_RULES: TradeRule[] = [
-  {
-    label: 'Medical & Pharmacy',
-    keywords: [
-      'clinic', 'hospital', 'medical', 'medicos', 'pharmacy', 'pharma', 'chemist',
-      'medicine', 'medicines', 'drug', 'drugs', 'health', 'healthcare', 'care',
-      'diagnostic', 'diagnostics', 'lab', 'laboratory', 'pathology', 'surgical',
-      'surgeon', 'doctor', 'dr.', 'physician', 'cure', 'remedy', 'therapy',
-    ],
-    icons: ['Cross', 'Stethoscope', 'Pill', 'HeartPulse', 'Hospital', 'Syringe', 'Microscope', 'Activity', 'Bandage'],
-  },
-  {
-    label: 'Dental & Oral Care',
-    keywords: ['dental', 'dentist', 'orthodontic', 'smile', 'teeth', 'tooth'],
-    icons: ['Smile', 'HeartPulse', 'Cross', 'ShieldCheck', 'Stethoscope'],
-  },
-  {
-    label: 'Hardware & Tools',
-    keywords: [
-      'hardware', 'tools', 'tool', 'sanitary', 'plumbing', 'plumber', 'pipe', 'pipes',
-      'fittings', 'nut', 'bolt', 'screw', 'wrench', 'hammer', 'workshop', 'machinery',
-      'mill', 'engineering', 'mechanical', 'lathe', 'industrial', 'factory',
-    ],
-    icons: ['Wrench', 'Hammer', 'Drill', 'Nut', 'Cog', 'Settings', 'Factory', 'Axe', 'Pickaxe'],
-  },
-  {
-    label: 'Welding & Metalwork',
-    keywords: ['welding', 'weld', 'steel', 'iron', 'metal', 'fabrication', 'aluminum', 'aluminium', 'forge'],
-    icons: ['Flame', 'Anvil', 'Wrench', 'Factory', 'Shield', 'Hammer'],
-  },
-  {
-    label: 'Paint, Marble & Interior',
-    keywords: [
-      'paint', 'paints', 'color', 'colors', 'colour', 'marble', 'granite', 'tiles', 'tile',
-      'ceramic', 'ceramics', 'interior', 'interiors', 'decor', 'decoration', 'wallpaper',
-    ],
-    icons: ['Paintbrush', 'PaintBucket', 'Palette', 'Layers', 'Grid2x2', 'Brush', 'Frame'],
-  },
-  {
-    label: 'Timber, Plywood & Furniture',
-    keywords: [
-      'timber', 'wood', 'plywood', 'carpenter', 'carpentry', 'furniture', 'sofa',
-      'bed', 'mattress', 'foam', 'cabinet', 'chair', 'table', 'home decor',
-    ],
-    icons: ['Armchair', 'Sofa', 'BedDouble', 'Lamp', 'Trees', 'DoorOpen', 'Hammer'],
-  },
-  {
-    label: 'Electronics & Tech',
-    keywords: [
-      'electronics', 'electronic', 'electric', 'electrical', 'appliances', 'computer',
-      'computers', 'laptop', 'laptops', 'tech', 'technology', 'technologies', 'digital',
-      'software', 'systems', 'solutions', 'it ', 'cyber', 'data', 'network', 'cctv',
-      'camera', 'surveillance', 'automation',
-    ],
-    icons: ['Cpu', 'CircuitBoard', 'Laptop', 'Monitor', 'PlugZap', 'Zap', 'Server', 'Code2', 'Cctv'],
-  },
-  {
-    label: 'Mobile & Telecom',
-    keywords: ['mobile', 'mobiles', 'phone', 'phones', 'telecom', 'cellular', 'communication', 'wireless', 'wifi', 'sim'],
-    icons: ['Smartphone', 'PhoneCall', 'Wifi', 'Radio', 'TabletSmartphone', 'Signal'],
-  },
-  {
-    label: 'Solar & Power',
-    keywords: ['solar', 'energy', 'power', 'battery', 'batteries', 'inverter', 'ups', 'generator', 'panel', 'panels'],
-    icons: ['Sun', 'BatteryCharging', 'Zap', 'Plug', 'Lightbulb', 'Power'],
-  },
-  {
-    label: 'Jewellery & Gold',
-    keywords: [
-      'jewel', 'jewels', 'jeweller', 'jewellers', 'jewellery', 'jewelry', 'gold',
-      'silver', 'diamond', 'diamonds', 'gem', 'gems', 'sarafa', 'ornament', 'pearl', 'bridal',
-    ],
-    icons: ['Gem', 'Crown', 'Diamond', 'Award', 'Star', 'Watch'],
-  },
-  {
-    label: 'Watches & Timepieces',
-    keywords: ['watch', 'watches', 'clock', 'timepiece', 'horology'],
-    icons: ['Watch', 'Clock', 'Timer', 'Hourglass'],
-  },
-  {
-    label: 'Bakery & Sweets',
-    keywords: [
-      'bakery', 'bakers', 'bake', 'cake', 'cakes', 'pastry', 'pastries', 'sweets',
-      'sweet', 'mithai', 'dessert', 'desserts', 'donut', 'croissant', 'confectionery', 'biscuit',
-    ],
-    icons: ['Cake', 'CakeSlice', 'Croissant', 'Cookie', 'Donut', 'Candy', 'ChefHat'],
-  },
-  {
-    label: 'Coffee & Tea',
-    keywords: ['coffee', 'cafe', 'café', 'espresso', 'roastery', 'tea', 'chai', 'teahouse', 'beverage'],
-    icons: ['Coffee', 'CupSoda', 'Leaf', 'Bean'],
-  },
-  {
-    label: 'Restaurant & Catering',
-    keywords: [
-      'restaurant', 'food', 'foods', 'kitchen', 'catering', 'caterers', 'grill',
-      'bbq', 'pizza', 'burger', 'biryani', 'tandoor', 'diner', 'bistro', 'hotel', 'dhaba',
-    ],
-    icons: ['Utensils', 'ChefHat', 'Pizza', 'Soup', 'Flame', 'UtensilsCrossed', 'Sandwich'],
-  },
-  {
-    label: 'Grocery & Supermart',
-    keywords: [
-      'mart', 'supermarket', 'grocery', 'grocers', 'kiryana', 'provision', 'departmental',
-      'general store', 'store', 'bazaar', 'hypermarket', 'retail', 'shop',
-    ],
-    icons: ['ShoppingBag', 'ShoppingCart', 'Store', 'Basket', 'Package', 'Tag'],
-  },
-  {
-    label: 'Dairy, Poultry & Farm',
-    keywords: [
-      'dairy', 'milk', 'butter', 'cheese', 'poultry', 'hatchery', 'chicken', 'egg',
-      'eggs', 'farm', 'farms', 'livestock', 'cattle', 'meat', 'butcher', 'beef', 'mutton',
-    ],
-    icons: ['Milk', 'Egg', 'Bird', 'Tractor', 'Wheat', 'Sprout', 'Beef'],
-  },
-  {
-    label: 'Fish & Seafood',
-    keywords: ['fish', 'seafood', 'fishery', 'aquarium', 'marine', 'prawn', 'shrimp'],
-    icons: ['Fish', 'Anchor', 'Waves', 'Ship'],
-  },
-  {
-    label: 'Agriculture, Fruits & Spices',
-    keywords: [
-      'agriculture', 'agro', 'seeds', 'fertilizer', 'pesticide', 'crop', 'crops',
-      'wheat', 'rice', 'flour', 'fruit', 'fruits', 'vegetable', 'vegetables', 'organic',
-      'spices', 'spice', 'masala', 'herbs', 'nursery', 'garden', 'plant', 'plants', 'flower', 'florist',
-    ],
-    icons: ['Wheat', 'Sprout', 'Leaf', 'Flower2', 'Apple', 'Carrot', 'Trees', 'Tractor'],
-  },
-  {
-    label: 'Water & Beverages',
-    keywords: ['water', 'mineral', 'ro plant', 'filtration', 'aqua', 'pure', 'juice', 'juices', 'ice', 'cold storage'],
-    icons: ['Droplet', 'Droplets', 'GlassWater', 'Waves', 'Snowflake', 'CupSoda'],
-  },
-  {
-    label: 'Fashion, Textiles & Tailors',
-    keywords: [
-      'fashion', 'boutique', 'garment', 'garments', 'textile', 'textiles', 'fabric',
-      'fabrics', 'cloth', 'clothes', 'clothing', 'silk', 'cotton', 'linen', 'apparel',
-      'wear', 'collection', 'emporium', 'handloom', 'embroidery', 'kurta', 'suiting',
-    ],
-    icons: ['Shirt', 'Scissors', 'Tag', 'Crown', 'Ribbon', 'Feather'],
-  },
-  {
-    label: 'Tailoring & Alterations',
-    keywords: ['tailor', 'tailors', 'tailoring', 'stitching', 'bespoke', 'alteration', 'sewing'],
-    icons: ['Scissors', 'Ruler', 'Shirt', 'PenTool'],
-  },
-  {
-    label: 'Footwear & Leather',
-    keywords: ['shoe', 'shoes', 'footwear', 'leather', 'bag', 'bags', 'luggage', 'boots', 'sandals'],
-    icons: ['Footprints', 'Briefcase', 'ShoppingBag', 'Luggage'],
-  },
-  {
-    label: 'Construction & Real Estate',
-    keywords: [
-      'builders', 'builder', 'construction', 'contractor', 'contractors', 'real estate',
-      'estate', 'property', 'properties', 'developers', 'housing', 'apartments', 'homes',
-      'cement', 'bricks', 'concrete', 'infrastructure', 'projects',
-    ],
-    icons: ['Building2', 'HardHat', 'Home', 'House', 'BrickWall', 'Construction', 'Landmark'],
-  },
-  {
-    label: 'Architecture & Surveying',
-    keywords: ['architect', 'architects', 'architecture', 'design studio', 'drafting', 'survey', 'blueprint'],
-    icons: ['Compass', 'DraftingCompass', 'Ruler', 'Building2', 'Layers'],
-  },
-  {
-    label: 'Automotive & Motors',
-    keywords: [
-      'motor', 'motors', 'auto', 'autos', 'automotive', 'car', 'cars', 'showroom',
-      'garage', 'mechanic', 'workshop', 'spare', 'parts', 'tyre', 'tyres', 'tire',
-      'lubricant', 'oil', 'service station', 'washing', 'detailing',
-    ],
-    icons: ['Car', 'CarFront', 'Gauge', 'Wrench', 'Cog', 'Fuel'],
-  },
-  {
-    label: 'Bikes & Cycles',
-    keywords: ['bike', 'bikes', 'motorcycle', 'scooter', 'cycle', 'bicycle', 'honda', 'yamaha'],
-    icons: ['Bike', 'Gauge', 'Wrench', 'Navigation'],
-  },
-  {
-    label: 'Transport, Cargo & Logistics',
-    keywords: [
-      'transport', 'transporters', 'truck', 'trucking', 'cargo', 'freight', 'logistics',
-      'courier', 'delivery', 'moving', 'movers', 'shipping', 'container', 'warehouse', 'godown',
-    ],
-    icons: ['Truck', 'Package', 'Warehouse', 'Ship', 'Plane', 'Box', 'Forklift'],
-  },
-  {
-    label: 'Traders & Enterprises',
-    keywords: [
-      'traders', 'trading', 'trade', 'enterprise', 'enterprises', 'import', 'export',
-      'agency', 'agencies', 'distributors', 'distribution', 'supply', 'suppliers',
-      'merchants', 'brothers', 'sons', 'company', 'group', 'corporation', 'ventures',
-    ],
-    icons: ['Briefcase', 'Globe', 'Handshake', 'Layers', 'Building', 'Box', 'TrendingUp'],
-  },
-  {
-    label: 'Travel, Tours & Hotels',
-    keywords: [
-      'travel', 'travels', 'tour', 'tours', 'tourism', 'hajj', 'umrah', 'ticketing',
-      'airlines', 'flight', 'visa', 'holiday', 'holidays', 'resort', 'lodge', 'inn',
-    ],
-    icons: ['Plane', 'Compass', 'Globe', 'Luggage', 'MapPin', 'Hotel', 'Tent'],
-  },
-  {
-    label: 'Books, Print & Stationery',
-    keywords: [
-      'book', 'books', 'bookshop', 'stationery', 'stationers', 'library', 'press',
-      'print', 'printers', 'printing', 'graphics', 'packaging', 'publishers', 'paper',
-      'offset', 'flex', 'photostat',
-    ],
-    icons: ['BookOpen', 'Printer', 'PenTool', 'Newspaper', 'Library', 'ScrollText', 'Stamp'],
-  },
-  {
-    label: 'Education & Academy',
-    keywords: [
-      'academy', 'school', 'college', 'university', 'institute', 'tuition', 'coaching',
-      'education', 'educational', 'learning', 'campus', 'training', 'science',
-    ],
-    icons: ['GraduationCap', 'School', 'BookOpen', 'University', 'Award', 'Atom'],
-  },
-  {
-    label: 'Legal, Tax & Finance',
-    keywords: [
-      'law', 'legal', 'advocate', 'advocates', 'attorney', 'associates', 'chambers',
-      'notary', 'consultants', 'consulting', 'advisors', 'tax', 'audit', 'accountant',
-      'accounting', 'finance', 'financial', 'capital', 'investment', 'bank', 'exchange',
-    ],
-    icons: ['Scale', 'Landmark', 'Gavel', 'Briefcase', 'FileCheck2', 'Banknote', 'ShieldCheck'],
-  },
-  {
-    label: 'Optics & Photography',
-    keywords: [
-      'optic', 'optics', 'optical', 'optician', 'eyewear', 'glasses', 'lens',
-      'studio', 'photo', 'photography', 'photographer', 'video', 'videography', 'film', 'media',
-    ],
-    icons: ['Glasses', 'Camera', 'Aperture', 'Eye', 'Video', 'Film', 'Focus'],
-  },
-  {
-    label: 'Salon, Barber & Beauty',
-    keywords: [
-      'salon', 'saloon', 'barber', 'hair', 'beauty', 'parlour', 'parlor', 'cosmetic',
-      'cosmetics', 'makeup', 'spa', 'wellness', 'skincare', 'perfume', 'fragrance',
-    ],
-    icons: ['Scissors', 'Flower2', 'Heart', 'Feather', 'Droplet', 'Gem'],
-  },
-  {
-    label: 'Sports, Gym & Fitness',
-    keywords: ['gym', 'fitness', 'sports', 'sport', 'athletic', 'cricket', 'football', 'club', 'health club'],
-    icons: ['Dumbbell', 'Trophy', 'Medal', 'Target', 'Activity', 'Award'],
-  },
-  {
-    label: 'Music & Audio',
-    keywords: ['music', 'musical', 'sound', 'audio', 'instruments', 'guitar', 'studio', 'dj', 'records'],
-    icons: ['Music', 'Guitar', 'Headphones', 'Mic', 'Speaker', 'Radio'],
-  },
-  {
-    label: 'Security & Locks',
-    keywords: ['security', 'guard', 'guards', 'safety', 'lock', 'locks', 'locksmith', 'key', 'keys', 'safe'],
-    icons: ['ShieldCheck', 'KeyRound', 'Lock', 'Shield', 'Siren'],
-  },
-  {
-    label: 'Laundry & Cleaning',
-    keywords: ['laundry', 'dry clean', 'dryclean', 'cleaning', 'cleaners', 'wash', 'janitorial', 'pest'],
-    icons: ['Droplets', 'Wind', 'Shirt', 'SprayCan', 'Waves'],
-  },
-  {
-    label: 'Pets & Veterinary',
-    keywords: ['pet', 'pets', 'vet', 'veterinary', 'animal', 'dog', 'cat', 'kennel'],
-    icons: ['PawPrint', 'Dog', 'Cat', 'HeartPulse'],
-  },
-  {
-    label: 'Cooling, AC & Refrigeration',
-    keywords: ['ac ', 'air condition', 'hvac', 'cooling', 'refrigeration', 'fridge', 'freezer', 'chiller'],
-    icons: ['Snowflake', 'Fan', 'Wind', 'Thermometer'],
-  },
+export const BUSINESS_SECTORS: BusinessSector[] = [
+  'All',
+  'Medical & Care',
+  'Retail & Fashion',
+  'Food & Agriculture',
+  'Hardware & Building',
+  'Tech & Auto',
+  'Services & Trade',
 ];
 
-export interface LogoMatchResult {
-  iconName: LucideIconName;
-  matchedLabel: string;
+export interface BusinessCategory {
+  id: string;
+  label: string;
+  sector: Exclude<BusinessSector, 'All'>;
+  keywords: string[];
+  icons: LucideIconName[];
 }
 
 function isValidIconName(name: string): name is LucideIconName {
   return Object.prototype.hasOwnProperty.call(icons, name);
+}
+
+const RAW_BUSINESS_CATEGORIES: {
+  id: string;
+  label: string;
+  sector: Exclude<BusinessSector, 'All'>;
+  keywords: string[];
+  icons: string[];
+}[] = [
+  {
+    id: 'medical',
+    label: 'Medical & Pharmacy',
+    sector: 'Medical & Care',
+    keywords: [
+      'clinic', 'hospital', 'medical', 'medicos', 'pharmacy', 'pharma', 'chemist',
+      'medicine', 'medicines', 'drug', 'health', 'healthcare', 'diagnostic',
+      'lab', 'laboratory', 'surgical', 'doctor', 'dr.', 'physician',
+    ],
+    icons: ['Cross', 'Stethoscope', 'Pill', 'HeartPulse', 'Syringe', 'Microscope', 'Activity', 'Bandage'],
+  },
+  {
+    id: 'dental',
+    label: 'Dental Clinic',
+    sector: 'Medical & Care',
+    keywords: ['dental', 'dentist', 'orthodontic', 'teeth', 'tooth', 'smile'],
+    icons: ['Smile', 'HeartPulse', 'Cross', 'ShieldCheck', 'Stethoscope'],
+  },
+  {
+    id: 'optics',
+    label: 'Optics & Eyewear',
+    sector: 'Medical & Care',
+    keywords: ['optic', 'optics', 'optical', 'optician', 'eyewear', 'glasses', 'lens', 'frames'],
+    icons: ['Glasses', 'Eye', 'ScanEye', 'Focus'],
+  },
+  {
+    id: 'vet',
+    label: 'Pets & Veterinary',
+    sector: 'Medical & Care',
+    keywords: ['pet', 'pets', 'vet', 'veterinary', 'animal', 'dog', 'cat', 'kennel'],
+    icons: ['PawPrint', 'Dog', 'Cat', 'HeartPulse', 'Stethoscope'],
+  },
+  {
+    id: 'salon',
+    label: 'Salon, Barber & Beauty',
+    sector: 'Medical & Care',
+    keywords: ['salon', 'saloon', 'barber', 'hair', 'beauty', 'parlour', 'parlor', 'cosmetic', 'cosmetics', 'spa', 'wellness', 'perfume'],
+    icons: ['Scissors', 'Flower2', 'Heart', 'Feather', 'Droplet', 'Gem'],
+  },
+  {
+    id: 'hardware',
+    label: 'Hardware, Sanitary & Tools',
+    sector: 'Hardware & Building',
+    keywords: [
+      'hardware', 'tools', 'tool', 'sanitary', 'plumbing', 'plumber', 'pipe', 'pipes',
+      'fittings', 'nut', 'bolt', 'wrench', 'hammer', 'workshop', 'machinery', 'engineering',
+    ],
+    icons: ['Wrench', 'Hammer', 'Drill', 'Nut', 'Cog', 'Settings', 'Factory', 'Axe'],
+  },
+  {
+    id: 'welding',
+    label: 'Steel, Iron & Welding',
+    sector: 'Hardware & Building',
+    keywords: ['welding', 'weld', 'steel', 'iron', 'metal', 'fabrication', 'aluminum', 'aluminium', 'forge'],
+    icons: ['Flame', 'Anvil', 'Wrench', 'Factory', 'Shield', 'Hammer'],
+  },
+  {
+    id: 'paints',
+    label: 'Paints, Marble & Tiles',
+    sector: 'Hardware & Building',
+    keywords: ['paint', 'paints', 'color', 'colour', 'marble', 'granite', 'tiles', 'tile', 'ceramic', 'ceramics', 'glass'],
+    icons: ['Paintbrush', 'PaintBucket', 'Palette', 'Layers', 'Grid2x2', 'Brush'],
+  },
+  {
+    id: 'furniture',
+    label: 'Furniture, Timber & Decor',
+    sector: 'Hardware & Building',
+    keywords: ['timber', 'wood', 'plywood', 'carpenter', 'carpentry', 'furniture', 'sofa', 'bed', 'mattress', 'foam', 'carpet', 'curtain', 'interior', 'decor'],
+    icons: ['Armchair', 'Sofa', 'BedDouble', 'Lamp', 'Trees', 'DoorOpen', 'Frame'],
+  },
+  {
+    id: 'construction',
+    label: 'Construction & Real Estate',
+    sector: 'Hardware & Building',
+    keywords: ['builders', 'builder', 'construction', 'contractor', 'real estate', 'estate', 'property', 'properties', 'developers', 'housing', 'cement', 'bricks'],
+    icons: ['Building2', 'HardHat', 'House', 'BrickWall', 'Construction', 'Landmark'],
+  },
+  {
+    id: 'architecture',
+    label: 'Architects & Surveying',
+    sector: 'Hardware & Building',
+    keywords: ['architect', 'architects', 'architecture', 'drafting', 'survey', 'blueprint'],
+    icons: ['Compass', 'DraftingCompass', 'Ruler', 'Building2', 'Layers'],
+  },
+  {
+    id: 'electronics',
+    label: 'Electronics & Computers',
+    sector: 'Tech & Auto',
+    keywords: ['electronics', 'electronic', 'electric', 'electrical', 'appliances', 'computer', 'computers', 'laptop', 'tech', 'digital', 'software', 'it ', 'cctv'],
+    icons: ['Cpu', 'CircuitBoard', 'Laptop', 'Monitor', 'PlugZap', 'Zap', 'Server', 'Code', 'Cctv'],
+  },
+  {
+    id: 'mobile',
+    label: 'Mobile & Telecom',
+    sector: 'Tech & Auto',
+    keywords: ['mobile', 'mobiles', 'phone', 'phones', 'telecom', 'cellular', 'wireless', 'wifi'],
+    icons: ['Smartphone', 'PhoneCall', 'Wifi', 'Radio', 'TabletSmartphone', 'Signal'],
+  },
+  {
+    id: 'solar',
+    label: 'Solar & Power Systems',
+    sector: 'Tech & Auto',
+    keywords: ['solar', 'energy', 'power', 'battery', 'batteries', 'inverter', 'ups', 'generator'],
+    icons: ['Sun', 'BatteryCharging', 'Zap', 'Plug', 'Lightbulb', 'Power'],
+  },
+  {
+    id: 'cooling',
+    label: 'AC, Cooling & Appliances',
+    sector: 'Tech & Auto',
+    keywords: ['ac ', 'air condition', 'hvac', 'cooling', 'refrigeration', 'fridge', 'freezer', 'chiller'],
+    icons: ['Snowflake', 'Fan', 'Wind', 'Thermometer', 'Refrigerator'],
+  },
+  {
+    id: 'automotive',
+    label: 'Motors, Cars & Spare Parts',
+    sector: 'Tech & Auto',
+    keywords: ['motor', 'motors', 'auto', 'autos', 'automotive', 'car', 'cars', 'showroom', 'garage', 'mechanic', 'spare', 'parts', 'tyre', 'tyres', 'lubricant', 'oil'],
+    icons: ['Car', 'CarFront', 'Gauge', 'Wrench', 'Cog', 'Fuel'],
+  },
+  {
+    id: 'bikes',
+    label: 'Bikes & Cycles',
+    sector: 'Tech & Auto',
+    keywords: ['bike', 'bikes', 'motorcycle', 'scooter', 'cycle', 'bicycle'],
+    icons: ['Bike', 'Gauge', 'Wrench', 'Navigation'],
+  },
+  {
+    id: 'transport',
+    label: 'Transport, Cargo & Logistics',
+    sector: 'Tech & Auto',
+    keywords: ['transport', 'transporters', 'truck', 'trucking', 'cargo', 'freight', 'logistics', 'courier', 'delivery', 'shipping', 'warehouse'],
+    icons: ['Truck', 'Package', 'Warehouse', 'Ship', 'Plane', 'Box', 'Forklift'],
+  },
+  {
+    id: 'jewellery',
+    label: 'Jewellery & Gold',
+    sector: 'Retail & Fashion',
+    keywords: ['jewel', 'jewels', 'jeweller', 'jewellers', 'jewellery', 'jewelry', 'gold', 'silver', 'diamond', 'diamonds', 'gem', 'sarafa', 'ornament', 'pearl'],
+    icons: ['Gem', 'Crown', 'Award', 'Star', 'Watch'],
+  },
+  {
+    id: 'watches',
+    label: 'Watches & Clocks',
+    sector: 'Retail & Fashion',
+    keywords: ['watch', 'watches', 'clock', 'timepiece', 'horology'],
+    icons: ['Watch', 'Clock', 'Timer', 'Hourglass'],
+  },
+  {
+    id: 'fashion',
+    label: 'Garments, Textiles & Boutique',
+    sector: 'Retail & Fashion',
+    keywords: ['fashion', 'boutique', 'garment', 'garments', 'textile', 'textiles', 'fabric', 'fabrics', 'cloth', 'clothes', 'silk', 'cotton', 'apparel', 'wear', 'emporium', 'bridal'],
+    icons: ['Shirt', 'Scissors', 'Tag', 'Crown', 'Ribbon', 'Feather', 'ShoppingBag'],
+  },
+  {
+    id: 'tailor',
+    label: 'Tailors & Stitching',
+    sector: 'Retail & Fashion',
+    keywords: ['tailor', 'tailors', 'tailoring', 'stitching', 'bespoke', 'embroidery', 'sewing'],
+    icons: ['Scissors', 'Ruler', 'Shirt', 'PenTool'],
+  },
+  {
+    id: 'footwear',
+    label: 'Shoes, Bags & Leather',
+    sector: 'Retail & Fashion',
+    keywords: ['shoe', 'shoes', 'footwear', 'leather', 'bag', 'bags', 'luggage', 'boots', 'sandals'],
+    icons: ['Footprints', 'Briefcase', 'ShoppingBag', 'Luggage'],
+  },
+  {
+    id: 'grocery',
+    label: 'Grocery, Kiryana & Supermart',
+    sector: 'Retail & Fashion',
+    keywords: ['mart', 'supermarket', 'grocery', 'grocers', 'kiryana', 'provision', 'departmental', 'general store', 'store', 'bazaar', 'retail'],
+    icons: ['ShoppingBag', 'ShoppingCart', 'Store', 'ShoppingBasket', 'Package', 'Tag'],
+  },
+  {
+    id: 'bakery',
+    label: 'Bakery, Cakes & Sweets',
+    sector: 'Food & Agriculture',
+    keywords: ['bakery', 'bakers', 'bake', 'cake', 'cakes', 'pastry', 'sweets', 'sweet', 'mithai', 'dessert', 'donut', 'croissant', 'confectionery'],
+    icons: ['Cake', 'CakeSlice', 'Croissant', 'Cookie', 'Donut', 'Candy', 'ChefHat'],
+  },
+  {
+    id: 'coffee',
+    label: 'Coffee, Tea & Cafe',
+    sector: 'Food & Agriculture',
+    keywords: ['coffee', 'cafe', 'café', 'espresso', 'tea', 'chai', 'teahouse', 'beverage'],
+    icons: ['Coffee', 'CupSoda', 'Leaf', 'Bean'],
+  },
+  {
+    id: 'restaurant',
+    label: 'Restaurant, Foods & Catering',
+    sector: 'Food & Agriculture',
+    keywords: ['restaurant', 'food', 'foods', 'kitchen', 'catering', 'caterers', 'grill', 'bbq', 'pizza', 'burger', 'biryani', 'tandoor', 'hotel', 'dhaba'],
+    icons: ['Utensils', 'ChefHat', 'Pizza', 'Soup', 'Flame', 'UtensilsCrossed', 'Sandwich'],
+  },
+  {
+    id: 'poultry',
+    label: 'Dairy, Poultry & Meat',
+    sector: 'Food & Agriculture',
+    keywords: ['dairy', 'milk', 'butter', 'cheese', 'poultry', 'hatchery', 'chicken', 'egg', 'eggs', 'meat', 'butcher', 'beef', 'mutton'],
+    icons: ['Milk', 'Egg', 'Bird', 'Beef', 'Tractor', 'Wheat'],
+  },
+  {
+    id: 'seafood',
+    label: 'Fish & Seafood',
+    sector: 'Food & Agriculture',
+    keywords: ['fish', 'seafood', 'fishery', 'aquarium', 'marine', 'prawn'],
+    icons: ['Fish', 'Anchor', 'Waves', 'Ship'],
+  },
+  {
+    id: 'agriculture',
+    label: 'Agriculture, Fruits & Nursery',
+    sector: 'Food & Agriculture',
+    keywords: ['agriculture', 'agro', 'farm', 'seeds', 'fertilizer', 'pesticide', 'wheat', 'rice', 'flour', 'fruit', 'vegetable', 'organic', 'spices', 'nursery', 'garden', 'flower', 'florist'],
+    icons: ['Wheat', 'Sprout', 'Leaf', 'Flower2', 'Apple', 'Carrot', 'Trees', 'Tractor'],
+  },
+  {
+    id: 'water',
+    label: 'Water Plant & Ice',
+    sector: 'Food & Agriculture',
+    keywords: ['water', 'mineral', 'ro plant', 'aqua', 'juice', 'juices', 'ice', 'cold storage'],
+    icons: ['Droplet', 'Droplets', 'GlassWater', 'Waves', 'Snowflake', 'CupSoda'],
+  },
+  {
+    id: 'traders',
+    label: 'General Traders & Enterprises',
+    sector: 'Services & Trade',
+    keywords: ['traders', 'trading', 'trade', 'enterprise', 'enterprises', 'import', 'export', 'agency', 'distributors', 'suppliers', 'merchants', 'brothers', 'sons', 'company', 'group'],
+    icons: ['Briefcase', 'Globe', 'Handshake', 'Layers', 'Building', 'Box', 'TrendingUp'],
+  },
+  {
+    id: 'travel',
+    label: 'Travel, Tours & Hotels',
+    sector: 'Services & Trade',
+    keywords: ['travel', 'travels', 'tour', 'tours', 'tourism', 'hajj', 'umrah', 'ticketing', 'airlines', 'flight', 'visa', 'holiday', 'resort'],
+    icons: ['Plane', 'Compass', 'Globe', 'Luggage', 'MapPin', 'Hotel', 'Tent'],
+  },
+  {
+    id: 'printing',
+    label: 'Books, Printing & Stationery',
+    sector: 'Services & Trade',
+    keywords: ['book', 'books', 'bookshop', 'stationery', 'stationers', 'library', 'press', 'print', 'printers', 'printing', 'graphics', 'packaging', 'paper'],
+    icons: ['BookOpen', 'Printer', 'PenTool', 'Newspaper', 'Library', 'ScrollText', 'Stamp'],
+  },
+  {
+    id: 'education',
+    label: 'School, Academy & Institute',
+    sector: 'Services & Trade',
+    keywords: ['academy', 'school', 'college', 'university', 'institute', 'tuition', 'coaching', 'education', 'training'],
+    icons: ['GraduationCap', 'School', 'University', 'BookOpen', 'Award', 'Atom'],
+  },
+  {
+    id: 'legal',
+    label: 'Law, Tax & Accounting',
+    sector: 'Services & Trade',
+    keywords: ['law', 'legal', 'advocate', 'advocates', 'attorney', 'associates', 'chambers', 'notary', 'consultants', 'tax', 'audit', 'accountant', 'finance'],
+    icons: ['Scale', 'Landmark', 'Gavel', 'Briefcase', 'FileCheck2', 'Banknote', 'ShieldCheck'],
+  },
+  {
+    id: 'photo',
+    label: 'Photography & Media Studio',
+    sector: 'Services & Trade',
+    keywords: ['studio', 'photo', 'photography', 'photographer', 'video', 'videography', 'film', 'media'],
+    icons: ['Camera', 'Aperture', 'Video', 'Film', 'Focus', 'Frame'],
+  },
+  {
+    id: 'music',
+    label: 'Music & Sound Instruments',
+    sector: 'Services & Trade',
+    keywords: ['music', 'musical', 'sound', 'audio', 'instruments', 'guitar', 'dj', 'records'],
+    icons: ['Music', 'Guitar', 'Headphones', 'Mic', 'Speaker', 'Radio'],
+  },
+  {
+    id: 'sports',
+    label: 'Sports, Gym & Fitness',
+    sector: 'Services & Trade',
+    keywords: ['gym', 'fitness', 'sports', 'sport', 'athletic', 'cricket', 'football', 'club'],
+    icons: ['Dumbbell', 'Trophy', 'Medal', 'Target', 'Activity', 'Award'],
+  },
+  {
+    id: 'security',
+    label: 'Security, Locks & Keys',
+    sector: 'Services & Trade',
+    keywords: ['security', 'guard', 'guards', 'safety', 'lock', 'locks', 'locksmith', 'key', 'keys', 'safe'],
+    icons: ['ShieldCheck', 'KeyRound', 'Lock', 'Shield', 'Siren'],
+  },
+  {
+    id: 'laundry',
+    label: 'Laundry & Cleaning Services',
+    sector: 'Services & Trade',
+    keywords: ['laundry', 'dry clean', 'dryclean', 'cleaning', 'cleaners', 'wash', 'janitorial'],
+    icons: ['Droplets', 'Wind', 'Shirt', 'SprayCan', 'Waves'],
+  },
+];
+
+export const BUSINESS_CATEGORIES: BusinessCategory[] = RAW_BUSINESS_CATEGORIES.map((cat) => ({
+  ...cat,
+  icons: cat.icons.filter(isValidIconName),
+}));
+
+export function getBusinessById(id: string): BusinessCategory | undefined {
+  return BUSINESS_CATEGORIES.find((b) => b.id === id);
+}
+
+export function filterBusinesses(
+  query: string,
+  sector: BusinessSector = 'All'
+): BusinessCategory[] {
+  const q = query.trim().toLowerCase();
+  return BUSINESS_CATEGORIES.filter((cat) => {
+    if (sector !== 'All' && cat.sector !== sector) return false;
+    if (!q) return true;
+    return (
+      cat.label.toLowerCase().includes(q) ||
+      cat.sector.toLowerCase().includes(q) ||
+      cat.keywords.some((kw) => kw.includes(q))
+    );
+  });
+}
+
+export interface LogoMatchResult {
+  business: BusinessCategory | null;
+  iconName: LucideIconName;
+  matchedLabel: string;
 }
 
 function splitCamelCase(name: string): string[] {
@@ -309,7 +378,6 @@ function splitCamelCase(name: string): string[] {
     .filter(Boolean);
 }
 
-// Precompute tokenized icon names across all 1,638 Lucide icons
 const INDEXED_ICONS = ALL_ICON_NAMES.map((name) => ({
   name,
   lower: name.toLowerCase(),
@@ -319,7 +387,11 @@ const INDEXED_ICONS = ALL_ICON_NAMES.map((name) => ({
 export function detectBestLogo(shopName: string): LogoMatchResult {
   const raw = shopName.trim();
   if (!raw) {
-    return { iconName: 'Store', matchedLabel: 'General Business' };
+    return {
+      business: getBusinessById('grocery') ?? null,
+      iconName: 'Store',
+      matchedLabel: 'General Business',
+    };
   }
 
   const padded = ` ${raw.toLowerCase()} `;
@@ -329,47 +401,41 @@ export function detectBestLogo(shopName: string): LogoMatchResult {
     .split(/\s+/)
     .filter((w) => w.length >= 3);
 
-  // 1. Score curated trade rules
-  let bestRule: TradeRule | null = null;
-  let bestRuleScore = 0;
+  let bestCat: BusinessCategory | null = null;
+  let bestCatScore = 0;
 
-  for (const rule of TRADE_RULES) {
+  for (const cat of BUSINESS_CATEGORIES) {
     let score = 0;
-    for (const kw of rule.keywords) {
+    for (const kw of cat.keywords) {
       if (padded.includes(` ${kw} `) || (kw.length >= 4 && padded.includes(kw))) {
         score += kw.length >= 6 ? 4 : 3;
       }
     }
-    if (score > bestRuleScore) {
-      bestRuleScore = score;
-      bestRule = rule;
+    if (score > bestCatScore) {
+      bestCatScore = score;
+      bestCat = cat;
     }
   }
 
-  if (bestRule && bestRuleScore > 0) {
-    for (const candidate of bestRule.icons) {
-      if (isValidIconName(candidate)) {
-        return {
-          iconName: candidate,
-          matchedLabel: bestRule.label,
-        };
-      }
-    }
+  if (bestCat && bestCatScore > 0 && bestCat.icons.length > 0) {
+    return {
+      business: bestCat,
+      iconName: bestCat.icons[0],
+      matchedLabel: bestCat.label,
+    };
   }
 
-  // 2. Direct fuzzy match against ALL 1,638 Lucide icon names!
-  // E.g. "Anchor Logistics", "Crown Bakers", "Mountain View", "Rocket Press", "Castle"
+  const skipGenericWords = new Set(['the', 'and', 'for', 'pvt', 'ltd', 'inc', 'new', 'best', 'good', 'super', 'al']);
   let bestIcon: LucideIconName | null = null;
   let bestIconScore = 0;
   let matchedWord = '';
-
-  const skipGenericWords = new Set(['the', 'and', 'for', 'pvt', 'ltd', 'inc', 'new', 'best', 'good', 'super', 'al']);
 
   for (const w of words) {
     if (skipGenericWords.has(w)) continue;
     for (const item of INDEXED_ICONS) {
       if (item.lower === w) {
         return {
+          business: null,
           iconName: item.name,
           matchedLabel: `Matched "${w}"`,
         };
@@ -387,13 +453,14 @@ export function detectBestLogo(shopName: string): LogoMatchResult {
 
   if (bestIcon) {
     return {
+      business: null,
       iconName: bestIcon,
       matchedLabel: `Matched "${matchedWord}"`,
     };
   }
 
-  // 3. Clean business fallback
   return {
+    business: getBusinessById('traders') ?? null,
     iconName: 'Building2',
     matchedLabel: 'Enterprise Mark',
   };
@@ -407,7 +474,7 @@ const SHOWCASE_ICONS: string[] = [
   'Cake', 'Coffee', 'Utensils', 'ChefHat', 'Pizza', 'ShoppingBag',
   'Milk', 'Egg', 'Bird', 'Fish', 'Wheat', 'Sprout', 'Leaf', 'Flower2',
   'Droplet', 'Snowflake', 'Shirt', 'Scissors', 'Footprints', 'Watch',
-  'Home', 'HardHat', 'Compass', 'Car', 'Bike', 'Truck', 'Plane', 'Ship',
+  'House', 'HardHat', 'Compass', 'Car', 'Bike', 'Truck', 'Plane', 'Ship',
   'Anchor', 'Globe', 'BookOpen', 'Printer', 'GraduationCap', 'Scale',
   'Landmark', 'Glasses', 'Camera', 'Music', 'Dumbbell', 'Trophy',
   'KeyRound', 'PawPrint', 'Trees', 'Mountain', 'Star', 'Feather',
@@ -422,21 +489,17 @@ export function searchAllLogos(query: string, limit = 84): LucideIconName[] {
   const terms = q.split(/\s+/).filter(Boolean);
   const scored = new Map<LucideIconName, number>();
 
-  // 1. Expand via trade dictionary keywords
-  for (const rule of TRADE_RULES) {
-    const labelHit = rule.label.toLowerCase().includes(q);
-    const kwHit = rule.keywords.some((kw) => terms.some((t) => kw.includes(t) || t.includes(kw)));
+  for (const cat of BUSINESS_CATEGORIES) {
+    const labelHit = cat.label.toLowerCase().includes(q);
+    const kwHit = cat.keywords.some((kw) => terms.some((t) => kw.includes(t) || t.includes(kw)));
     if (labelHit || kwHit) {
-      rule.icons.forEach((iconStr, idx) => {
-        if (isValidIconName(iconStr)) {
-          const bonus = (labelHit ? 40 : 25) - idx;
-          scored.set(iconStr, Math.max(scored.get(iconStr) ?? 0, bonus));
-        }
+      cat.icons.forEach((iconStr, idx) => {
+        const bonus = (labelHit ? 40 : 25) - idx;
+        scored.set(iconStr, Math.max(scored.get(iconStr) ?? 0, bonus));
       });
     }
   }
 
-  // 2. Search across ALL 1,638 Lucide icon names
   for (const item of INDEXED_ICONS) {
     let score = 0;
     if (item.lower === q) {
